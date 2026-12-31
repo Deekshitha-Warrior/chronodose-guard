@@ -14,7 +14,7 @@ import {
   Info,
 } from "lucide-react";
 import "./style.css";
-const api = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
+const api = import.meta.env.VITE_API_URL || (import.meta.env.DEV ? "http://127.0.0.1:8000" : "/api");
 const icons = [Sunrise, Sun, Sunset, Moon];
 function App() {
   const [cases, setCases] = useState([]),
@@ -56,7 +56,7 @@ function App() {
     } catch (e) {
       fail(
         e instanceof TypeError
-          ? "Cannot reach FastAPI. Start the server and refresh."
+          ? "Cannot reach the audit service. Refresh and try again."
           : e.message,
       );
     } finally {
