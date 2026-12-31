@@ -1,4 +1,8 @@
+[![ChronoDose Guard • rotating 3D capsule](preview.gif)](capsule.stl)
+
 # ChronoDose Guard
+
+[Explore the interactive 3D capsule](capsule.stl) · Drag to rotate the model. The illustration is decorative and does not identify a medication.
 
 Educational discharge reconciliation prototype for synthetic data only. Never use this output to start, stop, change or schedule treatment. Every entry needs clinician verification. The graph is deliberately incomplete and the severity labels are illustrative. No result establishes safety.
 
@@ -62,15 +66,3 @@ Copy .env.example to .env at the project root, set GEMINI_API_KEY and choose a m
 
 Regex masking is best effort. Unlabelled identifiers may remain in local quotes or exports. The API has no authentication, tenant isolation or production safeguards. Keep it on localhost and never enter real records.
 
-## Publish from the extracted folder
-
-With Git and GitHub CLI installed, sign in as Deekshitha-Warrior. Verify the account before creating a new private repository.
-
-```sh
-gh auth login
-gh auth status
-git init -b main
-git add .
-git commit -m "Build ChronoDose Guard discharge review prototype"
-gh repo create Deekshitha-Warrior/chronodose-guard --private --source=. --remote=origin --push
-```
