@@ -1,0 +1,40 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+body {
+  @apply bg-slate-50 text-slate-800 text-sm;
+}
+section {
+  @apply bg-white border border-slate-200 rounded-2xl p-5 shadow-sm min-w-0;
+}
+button {
+  @apply inline-flex items-center justify-center gap-2 font-semibold rounded-lg px-3 py-2 border bg-white hover:border-teal-600 disabled:opacity-50;
+}
+h2 {
+  @apply font-bold text-lg flex items-center gap-2 mb-3 tracking-tight;
+}
+svg {
+  width: 19px;
+}
+small {
+  @apply text-xs text-slate-500 block;
+}
+textarea {
+  @apply w-full bg-slate-50 border rounded-lg p-3 mt-2 mb-3 focus:outline-teal-600;
+}
+.High {
+  background: #fff2f1;
+  color: #ac283b;
+}
+.Medium {
+  background: #fff6dc;
+  color: #905000;
+}
+.Low {
+  background: #e4f2ff;
+  color: #194d91;
+}
+summary {
+  cursor: pointer;
+  font-weight: 600;
+}
