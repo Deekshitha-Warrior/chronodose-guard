@@ -13,6 +13,8 @@ export default function Model() {
       renderer,
       scene;
     async function init() {
+      if (!document.createElement("canvas").getContext("webgl2"))
+        throw Error("Use rendered frames");
       const T = await import("three");
       if (disposed) return;
       const el = host.current;
@@ -201,7 +203,70 @@ export default function Model() {
       draw(0);
       setReady(true);
     }
-    init().catch(() => setReady(false));
+    init().catch(async () => {
+      if (disposed) return;
+      const el = host.current;
+      const sheet = new Image();
+      sheet.src = new URL("./rotation.webp", import.meta.url).href;
+      try {
+        await sheet.decode();
+      } catch {
+        return;
+      }
+      if (disposed) return;
+      const canvas = document.createElement("canvas");
+      canvas.width = 600;
+      canvas.height = 300;
+      const ctx = canvas.getContext("2d");
+      el.appendChild(canvas);
+      let offset = 0,
+        drag = false,
+        last = 0,
+        previous = 0,
+        shown = -1;
+      el.onpointerdown = (e) => {
+        el.setPointerCapture(e.pointerId);
+        drag = true;
+        last = e.clientX;
+      };
+      el.onpointermove = (e) => {
+        if (drag) {
+          offset += (e.clientX - last) / 5;
+          last = e.clientX;
+        }
+      };
+      el.onlostpointercapture = () => (drag = false);
+      function animate(now) {
+        if (disposed) return;
+        frame = requestAnimationFrame(animate);
+        if (
+          !drag &&
+          running.current &&
+          el.getBoundingClientRect().bottom >= 0
+        ) {
+          offset += Math.min(80, now - previous) / 105;
+        }
+        previous = now;
+        const n = ((Math.floor(offset) % 40) + 40) % 40;
+        if (n === shown) return;
+        ctx.clearRect(0, 0, 600, 300);
+        ctx.drawImage(
+          sheet,
+          (n % 8) * 600,
+          Math.floor(n / 8) * 300,
+          600,
+          300,
+          0,
+          0,
+          600,
+          300,
+        );
+        shown = n;
+      }
+      animate(0);
+      setReady(true);
+    });
+
     return () => {
       disposed = true;
       cancelAnimationFrame(frame);
