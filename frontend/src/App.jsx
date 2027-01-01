@@ -1,3 +1,25 @@
+import Model from "./Model";
+import "@fontsource-variable/manrope/index.css";
+import {
+  LayoutDashboard,
+  CircleHelp,
+  ClipboardList,
+  Plus,
+  X,
+  ScanLine,
+  Pill,
+  Layers,
+  ArrowLeftRight,
+  Clock3,
+  ChevronDown,
+  FileText,
+  FileJson,
+  Sheet,
+  CircleAlert,
+  Activity,
+  BookOpenCheck,
+  ChevronRight,
+} from "lucide-react";
 import React, { useState, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -14,7 +36,9 @@ import {
   Info,
 } from "lucide-react";
 import "./style.css";
-const api = import.meta.env.VITE_API_URL || (import.meta.env.DEV ? "http://127.0.0.1:8000" : "/api");
+const api =
+  import.meta.env.VITE_API_URL ||
+  (import.meta.env.DEV ? "http://127.0.0.1:8000" : "/api");
 const icons = [Sunrise, Sun, Sunset, Moon];
 function App() {
   const [cases, setCases] = useState([]),
@@ -73,239 +97,381 @@ function App() {
         run(c[0].documents);
       })
       .catch(() => {
-        fail("Start FastAPI and refresh.");
+        fail("Could not load samples. Please refresh.");
         wait(false);
       });
   }, []);
+  const [page, view] = useState("Audit"),
+    [menu, open] = useState(false);
+  const guide = React.useRef(null);
+  const results = React.useRef(null);
+  useEffect(() => {
+    const close = (e) => {
+      if (!e.target.closest?.(".exports") || e.key === "Escape") open(false);
+    };
+    window.addEventListener("click", close);
+    window.addEventListener("keydown", close);
+    return () => {
+      window.removeEventListener("click", close);
+      window.removeEventListener("keydown", close);
+    };
+  }, []);
+  function go(p) {
+    view(p);
+    requestAnimationFrame(() =>
+      document.getElementById(p)?.scrollIntoView({ block: "start" }),
+    );
+  }
+  const samples = [Layers, ArrowLeftRight, Clock3];
   return (
     <>
-      <header className="bg-[#102e39] text-white">
-        <div className="max-w-6xl mx-auto p-5 flex items-center gap-3">
-          <span className="bg-teal-600 p-2 rounded-xl">
-            <ShieldCheck />
-          </span>
-          <strong className="text-xl tracking-tight">
-            ChronoDose <span className="text-teal-300">Guard</span>
-          </strong>
-          <span className="ml-auto text-xs text-teal-100">
-            Discharge review
-          </span>
-        </div>
-      </header>
-      <main className="max-w-6xl mx-auto p-5 space-y-5">
-        <div className="flex gap-2 items-center bg-amber-50 border border-amber-200 text-amber-900 rounded-xl px-4 py-2 text-xs">
-          <Info className="shrink-0" />
-          Educational software prototype only. Not medical advice. Use synthetic
-          data only. A clinician must verify every entry.
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <h1 className="font-bold text-3xl tracking-tight mr-auto">
-            Medication audit
-          </h1>
-          {["json", "csv"].map((f) => (
+      <header>
+        <div className="wrap bar">
+          <a className="brand" href="#Audit" onClick={() => view("Audit")}>
+            <span>
+              <ShieldCheck />
+            </span>
+            ChronoDose<b>Guard</b>
+          </a>
+          <nav>
+            {[
+              ["Audit", LayoutDashboard, "Workspace"],
+              ["Timeline", Clock, "24-hour timeline"],
+            ].map(([p, I, name]) => (
+              <button
+                key={p}
+                className={page === p ? "on" : ""}
+                onClick={() => go(p)}
+              >
+                <I />
+                {name}
+              </button>
+            ))}
+          </nav>
+          <button
+            className="help"
+            aria-label="How to use this dashboard"
+            onClick={() => guide.current.showModal()}
+          >
+            <CircleHelp />
+          </button>
+          <div className="exports">
             <button
-              key={f}
+              className="export"
               disabled={!report || busy}
-              onClick={() => run(docs, f)}
+              onClick={() => open(!menu)}
+              aria-expanded={menu}
             >
               <Download />
-              {f.toUpperCase()}
+              Export
+              <ChevronDown />
             </button>
-          ))}
+            {menu && (
+              <div className="popover">
+                {[
+                  ["json", FileJson],
+                  ["csv", Sheet],
+                ].map(([f, I]) => (
+                  <button
+                    key={f}
+                    onClick={() => {
+                      open(false);
+                      run(docs, f);
+                    }}
+                  >
+                    <I />
+                    Download {f.toUpperCase()}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
         </div>
-        <div className="flex flex-wrap gap-2 items-center">
-          <small className="mr-2 font-semibold uppercase tracking-widest">
-            Sample cases
-          </small>
-          {cases.map((c, i) => (
-            <button
-              key={i}
-              disabled={busy}
-              className={
-                active === i ? "bg-teal-50 text-teal-800 border-teal-600" : ""
-              }
-              onClick={() => {
-                update(c.documents, i);
-                run(c.documents);
-              }}
-            >
-              {c.title}
-            </button>
-          ))}
+      </header>
+      <main className="wrap" id="Audit">
+        <div className="hero">
+          <div className="intro">
+            <div className="label">
+              <Activity /> DISCHARGE REVIEW
+            </div>
+            <h1>
+              Medication audit<span>.</span>
+            </h1>
+            <p>
+              Compare prescriptions, spot conflicts and review a 24-hour plan.
+            </p>
+            <div className="samples">
+              {cases.map((c, i) => {
+                let I = samples[i] || Pill;
+                return (
+                  <button
+                    key={i}
+                    disabled={busy}
+                    aria-pressed={i === active}
+                    onClick={() => {
+                      update(c.documents, i);
+                      view("Audit");
+                      run(c.documents);
+                    }}
+                  >
+                    <I />
+                    {c.title}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+          <Model />
+        </div>
+        <div className="notice">
+          <Info />
+          <span>
+            <strong>Educational prototype.</strong> Use synthetic data only.
+            This is not medical advice. A clinician must verify all entries.
+          </span>
         </div>
         {error && (
-          <p role="alert" className="text-red-700">
+          <div role="alert" className="warning">
             {error}
-          </p>
+          </div>
         )}
-        <div className="grid md:grid-cols-[36%_1fr] gap-5 items-start">
-          <section>
+        <div className="columns">
+          <section className="panel">
             <h2>
-              <Files />
+              <i>
+                <Files />
+              </i>
               Source documents
+              <button
+                className="add"
+                disabled={busy || docs.length >= 6}
+                onClick={() => {
+                  update([...docs, ""]);
+                  requestAnimationFrame(() =>
+                    document.getElementById("d" + docs.length)?.focus(),
+                  );
+                }}
+              >
+                <Plus />
+                Add document
+              </button>
             </h2>
-            <small>
-              One order per line. Include the name, strength, route and day
-              period.
-            </small>
-            <fieldset disabled={busy} className="mt-5">
+            <p className="hint">
+              Enter one medication per line with strength, route and timing.
+            </p>
+            <fieldset disabled={busy}>
               {docs.map((d, i) => (
-                <div key={i}>
-                  <div className="flex justify-between items-center">
-                    <label htmlFor={"d" + i} className="font-semibold">
+                <div className="doc" key={i}>
+                  <div>
+                    <label htmlFor={"d" + i}>
+                      <FileText />
                       Document {i + 1}
                     </label>
                     {docs.length > 1 && (
                       <button
-                        className="text-xs border-none text-slate-500"
+                        aria-label={"Remove document " + (i + 1)}
                         onClick={() => update(docs.filter((_, j) => i !== j))}
                       >
-                        Remove
+                        <X />
                       </button>
                     )}
                   </div>
                   <textarea
                     id={"d" + i}
-                    rows="3"
-                    maxLength={8000}
+                    rows={Math.min(7, Math.max(2, d.split("\n").length))}
                     value={d}
+                    maxLength={8000}
+                    placeholder="e.g. Dolo 500 mg oral morning"
                     onChange={(e) =>
                       update(docs.map((v, j) => (j === i ? e.target.value : v)))
                     }
                   />
                 </div>
               ))}
-              <button
-                className="w-full border-dashed text-teal-700"
-                disabled={docs.length >= 6}
-                onClick={() => update([...docs, ""])}
-              >
-                + Add document
-              </button>
-              <button
-                disabled={docs.some((d) => !d.trim())}
-                className="w-full bg-teal-700 text-white py-3 mt-3 hover:bg-teal-800"
-                onClick={() => run(docs)}
-              >
-                {busy ? "Working…" : "Run audit"}
-                <ArrowRight />
-              </button>
             </fieldset>
+            <button
+              className="primary"
+              disabled={busy || docs.some((d) => !d.trim())}
+              onClick={async () => {
+                await run(docs);
+                requestAnimationFrame(() =>
+                  results.current?.scrollIntoView({ block: "nearest" }),
+                );
+              }}
+            >
+              <ScanLine />
+              {busy ? "Working…" : "Run audit"}
+              <ArrowRight />
+            </button>
           </section>
-          <div className="space-y-5 min-w-0">
+          <section className="panel" ref={results} aria-live="polite">
+            <h2>
+              <i>
+                <Network />
+              </i>
+              Conflict analysis
+              {report && (
+                <small className="count">
+                  {report.medications.length} entries
+                </small>
+              )}
+            </h2>
             {report ? (
-              <>
-                <section>
-                  <h2>
-                    <Network />
-                    Conflict graph{" "}
-                    <span className="ml-auto text-xs font-medium text-slate-500">
-                      {report.medications.length} entries
-                    </span>
-                  </h2>
-                  <div className="grid grid-cols-3 gap-2 mb-4">
-                    {["High", "Medium", "Low"].map((s) => (
-                      <div
-                        key={s}
-                        className={s + " rounded-lg px-3 py-2 font-medium"}
-                      >
-                        <b className="text-xl mr-2">
-                          {
-                            report.conflicts.filter((c) => c.severity === s)
-                              .length
-                          }
-                        </b>
-                        {s}
-                      </div>
-                    ))}
-                  </div>
-                  {!report.conflicts.length && (
-                    <p>No matching graph rules. Other risks may exist.</p>
-                  )}
-                  {report.conflicts.map((c, i) => (
-                    <details
-                      key={i}
-                      open={i === 0}
-                      className="border rounded-xl p-4 mb-3 break-words"
-                    >
-                      <summary>
-                        <span
-                          className={
-                            c.severity + " px-2 py-1 rounded mr-2 text-xs"
-                          }
-                        >
-                          {c.severity}
-                        </span>
-                        {c.conflict_type.replace(/([a-z])([A-Z])/g, "$1 $2")}
-                      </summary>
-                      <div className="flex flex-wrap gap-2 items-center my-4">
-                        {c.path.map((n, j) => (
-                          <React.Fragment key={j}>
-                            {j > 0 && <ArrowRight className="text-slate-400" />}
-                            <span className="rounded-lg bg-teal-50 px-3 py-2 text-teal-800 font-semibold">
-                              {n}
-                            </span>
-                          </React.Fragment>
-                        ))}
-                      </div>
-                      <p>
-                        {c.explanation} {c.guideline}
-                      </p>
-                      <div className="my-3 bg-slate-50 p-3 rounded-lg">
-                        {c.evidence_quotes.map((q, j) => (
-                          <p key={j} className="text-xs py-1">
-                            <b>{c.source_docs[j]}</b> “{q}”
-                          </p>
-                        ))}
-                      </div>
-                      <small>{c.clinician_verification_note}</small>
-                    </details>
+              <div className="enter" key={active}>
+                <div className="metrics">
+                  {["High", "Medium", "Low"].map((s) => (
+                    <div className={s} key={s}>
+                      <span className="dot" />
+                      {s}
+                      <b>
+                        {
+                          report.conflicts.filter((c) => c.severity === s)
+                            .length
+                        }
+                      </b>
+                    </div>
                   ))}
-                  <small>{report.synthesis}</small>
-                </section>
-                <section>
-                  <h2>
-                    <Clock />
-                    24-hour draft timeline
-                  </h2>
-                  <small>
-                    Only explicit, unflagged entries appear here. Omission does
-                    not mean stop treatment.
-                  </small>
-                  {report.timeline.map(({ period, instructions }, i) => {
-                    const Icon = icons[i];
-                    return (
-                      <div key={period} className="flex gap-3 border-b py-3">
-                        <Icon className="text-teal-700 shrink-0" />
-                        <b className="w-20 shrink-0">{period}</b>
-                        <span>{instructions.join(" • ") || "—"}</span>
-                      </div>
-                    );
-                  })}
-                  {!!report.review.length && (
-                    <details className="mt-4" open>
-                      <summary>
-                        Needs clinician review ({report.review.length})
-                      </summary>
-                      {report.review.map((v, i) => (
-                        <small key={i} className="mt-2">
-                          {v}
-                        </small>
+                </div>
+                {!report.conflicts.length && (
+                  <div className="blank">
+                    <BookOpenCheck />
+                    No matching graph rules. Other risks may exist.
+                  </div>
+                )}
+                {report.conflicts.map((c, i) => (
+                  <details key={i} open={i === 0} className="conflict">
+                    <summary>
+                      <span className={"tag " + c.severity}>
+                        <CircleAlert />
+                        {c.severity}
+                      </span>
+                      {c.conflict_type.replace(/([a-z])([A-Z])/g, "$1 $2")}
+                      <ChevronDown />
+                    </summary>
+                    <div className="path">
+                      {c.path.map((node, j) => (
+                        <React.Fragment key={j}>
+                          {j !== 0 && (
+                            <span className="edge">
+                              <ChevronRight />
+                            </span>
+                          )}
+                          <span
+                            className={
+                              j === 0 || j === c.path.length - 1
+                                ? "drug"
+                                : "salt"
+                            }
+                          >
+                            {(j === 0 || j === c.path.length - 1) && <Pill />}
+                            {node}
+                          </span>
+                        </React.Fragment>
                       ))}
-                    </details>
-                  )}
-                </section>
-              </>
+                    </div>
+                    <p>
+                      {c.explanation} {c.guideline}
+                    </p>
+                    <div className="quotes">
+                      {c.evidence_quotes.map((q, j) => (
+                        <div key={j}>
+                          <strong>{c.source_docs[j]}</strong>“{q}”
+                        </div>
+                      ))}
+                    </div>
+                    <p className="verify">
+                      <ShieldCheck />
+                      {c.clinician_verification_note}
+                    </p>
+                  </details>
+                ))}
+                <div className="foot">
+                  <span className="dot" />
+                  {report.synthesis}
+                </div>
+              </div>
             ) : (
-              <section>
+              <div className="blank">
+                <ScanLine />
                 {busy
-                  ? "Preparing report…"
-                  : "Run an audit to view conflicts and the timeline."}
-              </section>
+                  ? "Checking medication entries…"
+                  : "Run an audit to see the evidence."}
+              </div>
             )}
-          </div>
+          </section>
         </div>
+        <section id="Timeline" className="panel">
+          <h2>
+            <i>
+              <Clock />
+            </i>
+            24-hour draft timeline<span className="count">For review</span>
+          </h2>
+          <p className="hint">
+            Only explicit, unflagged entries appear. Omission does not mean stop
+            treatment.
+          </p>
+          {report ? (
+            <>
+              <div className="time">
+                {report.timeline.map((s, i) => {
+                  let I = icons[i];
+                  return (
+                    <div key={i}>
+                      <h3>
+                        <I />
+                        {s.period}
+                      </h3>
+                      {s.instructions.length ? (
+                        s.instructions.map((v, j) => <p key={j}>{v}</p>)
+                      ) : (
+                        <small>No draft entries</small>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+              {!!report.review.length && (
+                <details className="review" open>
+                  <summary>
+                    <ClipboardList />
+                    Needs clinician review ({report.review.length})
+                    <ChevronDown />
+                  </summary>
+                  {report.review.map((v, i) => (
+                    <p key={i}>{v}</p>
+                  ))}
+                </details>
+              )}
+            </>
+          ) : (
+            <p>Run an audit to prepare the timeline.</p>
+          )}
+        </section>
       </main>
+      <dialog ref={guide}>
+        <h2>
+          Using the workspace
+          <button aria-label="Close" onClick={() => guide.current.close()}>
+            <X />
+          </button>
+        </h2>
+        <p>
+          Choose a sample above the documents, or edit the synthetic entries.
+          Each edit clears the old results.
+        </p>
+        <p>
+          Use one order per line, for example “Dolo 500 mg oral morning”. Select
+          Run audit, then open a conflict to compare its source quotes.
+        </p>
+        <p>
+          Review the timeline and excluded entries before exporting. The graph
+          is incomplete and cannot establish medication safety.
+        </p>
+        <p>
+          Drag the capsule to rotate it. Use its pause button to stop motion.
+        </p>
+      </dialog>
     </>
   );
 }
